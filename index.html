@@ -1,1 +1,279 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LINE Campaign Incentive Simulator</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <h1 class="logo">LINE Campaign Incentive Simulator</h1>
+      <p class="subtitle">デジタルインセンティブ最適配分シミュレーター</p>
+    </div>
+  </header>
 
+  <main class="main">
+    <!-- Progress Steps -->
+    <div class="progress-bar">
+      <div class="step active" data-step="1">
+        <div class="step-number">1</div>
+        <div class="step-label">キャンペーン情報</div>
+      </div>
+      <div class="step-line"></div>
+      <div class="step" data-step="2">
+        <div class="step-number">2</div>
+        <div class="step-label">KPI・参加者</div>
+      </div>
+      <div class="step-line"></div>
+      <div class="step" data-step="3">
+        <div class="step-number">3</div>
+        <div class="step-label">予算・条件</div>
+      </div>
+      <div class="step-line"></div>
+      <div class="step" data-step="4">
+        <div class="step-number">4</div>
+        <div class="step-label">シミュレーション結果</div>
+      </div>
+    </div>
+
+    <!-- Step 1: Campaign Info -->
+    <section class="form-section active" id="step1">
+      <h2 class="section-title">キャンペーン基本情報</h2>
+
+      <div class="form-group">
+        <label for="campaignPurpose">キャンペーンの目的</label>
+        <select id="campaignPurpose" required>
+          <option value="">選択してください</option>
+          <option value="awareness">認知拡大（ブランド認知・リーチ拡大）</option>
+          <option value="acquisition">新規獲得（友だち追加・会員登録）</option>
+          <option value="conversion">購買促進（売上・コンバージョン向上）</option>
+          <option value="retention">リテンション（既存顧客の維持・活性化）</option>
+          <option value="engagement">エンゲージメント向上（参加率・UGC創出）</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="campaignOverview">キャンペーンの概要</label>
+        <textarea id="campaignOverview" rows="4" placeholder="例：LINE公式アカウント友だち追加で抽選キャンペーン。期間中に友だち追加した方を対象に、デジタルインセンティブが当たる抽選を実施。"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="campaignType">キャンペーン種別（景品表示法上の分類）</label>
+        <select id="campaignType" required>
+          <option value="">選択してください</option>
+          <option value="open">オープン懸賞（購入不要：友だち追加、アンケート等）</option>
+          <option value="general">一般懸賞（購入条件あり：商品購入+応募）</option>
+          <option value="soufu">総付景品（購入者全員に提供）</option>
+        </select>
+      </div>
+
+      <div class="form-group hidden" id="transactionValueGroup">
+        <label for="transactionValue">取引価額（1回あたりの購入金額 / 円）</label>
+        <input type="number" id="transactionValue" min="0" placeholder="例：1000">
+        <p class="hint">一般懸賞・総付景品の場合、景品表示法の上限算出に使用します</p>
+      </div>
+
+      <div class="form-group hidden" id="expectedSalesGroup">
+        <label for="expectedSales">キャンペーン期間中の売上予定総額（円）</label>
+        <input type="number" id="expectedSales" min="0" placeholder="例：50000000">
+        <p class="hint">一般懸賞の景品総額上限（売上予定総額の2%）の算出に使用します</p>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="nextStep(1)">次へ</button>
+      </div>
+    </section>
+
+    <!-- Step 2: KPI & Participants -->
+    <section class="form-section" id="step2">
+      <h2 class="section-title">KPI・想定参加者数</h2>
+
+      <div class="form-group">
+        <label for="kpiType">主要KPI</label>
+        <select id="kpiType" required>
+          <option value="">選択してください</option>
+          <option value="friends">友だち追加数</option>
+          <option value="participants">キャンペーン参加者数</option>
+          <option value="purchases">購入件数</option>
+          <option value="revenue">売上金額</option>
+          <option value="engagement_rate">エンゲージメント率</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="kpiTarget">KPI目標値</label>
+        <input type="number" id="kpiTarget" min="0" placeholder="例：10000">
+      </div>
+
+      <div class="form-group">
+        <label for="expectedParticipants">想定参加者数</label>
+        <input type="number" id="expectedParticipants" min="1" required placeholder="例：50000">
+      </div>
+
+      <div class="form-group">
+        <label for="targetAge">主なターゲット層</label>
+        <select id="targetAge">
+          <option value="all">全年代</option>
+          <option value="young">若年層（10代〜20代）</option>
+          <option value="middle">ミドル層（30代〜40代）</option>
+          <option value="senior">シニア層（50代以上）</option>
+        </select>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-secondary" onclick="prevStep(2)">戻る</button>
+        <button class="btn btn-primary" onclick="nextStep(2)">次へ</button>
+      </div>
+    </section>
+
+    <!-- Step 3: Budget & Conditions -->
+    <section class="form-section" id="step3">
+      <h2 class="section-title">予算・条件設定</h2>
+
+      <div class="form-group">
+        <label for="totalBudget">インセンティブ総予算（円）</label>
+        <input type="number" id="totalBudget" min="1" required placeholder="例：5000000">
+      </div>
+
+      <div class="form-group">
+        <label>利用可能なインセンティブ（複数選択可）</label>
+        <div class="checkbox-group">
+          <label class="checkbox-label">
+            <input type="checkbox" name="incentiveType" value="paypay" checked>
+            <span class="checkmark"></span>
+            PayPayポイント
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" name="incentiveType" value="amazon" checked>
+            <span class="checkmark"></span>
+            Amazonギフトコード
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" name="incentiveType" value="line_point" checked>
+            <span class="checkmark"></span>
+            LINEポイント
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" name="incentiveType" value="eraberu_pay" checked>
+            <span class="checkmark"></span>
+            えらべるPay
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" name="incentiveType" value="own_point">
+            <span class="checkmark"></span>
+            自社ポイント
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" name="incentiveType" value="own_coupon">
+            <span class="checkmark"></span>
+            自社クーポン
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="tierCount">等級数</label>
+        <select id="tierCount">
+          <option value="3">3等級（1等・2等・3等）</option>
+          <option value="4">4等級（1等・2等・3等・参加賞）</option>
+          <option value="2">2等級（当選・はずれ）</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="winRatePreference">当選率の方針</label>
+        <select id="winRatePreference">
+          <option value="balanced">バランス型（標準的な配分）</option>
+          <option value="high_rate">高当選率型（多くの人に少額を配布）</option>
+          <option value="high_value">高額型（少数に高額を配布）</option>
+        </select>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-secondary" onclick="prevStep(3)">戻る</button>
+        <button class="btn btn-primary" onclick="runSimulation()">シミュレーション実行</button>
+      </div>
+    </section>
+
+    <!-- Step 4: Results -->
+    <section class="form-section" id="step4">
+      <h2 class="section-title">シミュレーション結果</h2>
+
+      <!-- Legal Compliance -->
+      <div class="result-card" id="legalCard">
+        <h3 class="card-title">景品表示法チェック</h3>
+        <div id="legalResult"></div>
+      </div>
+
+      <!-- Recommended Incentive Types -->
+      <div class="result-card">
+        <h3 class="card-title">推奨インセンティブ構成</h3>
+        <div id="incentiveRecommendation"></div>
+      </div>
+
+      <!-- Tier Distribution Table -->
+      <div class="result-card">
+        <h3 class="card-title">等級別配分</h3>
+        <div class="table-wrapper">
+          <table class="result-table" id="tierTable">
+            <thead>
+              <tr>
+                <th>等級</th>
+                <th>インセンティブ種別</th>
+                <th>単価（円相当）</th>
+                <th>当選本数</th>
+                <th>小計（円）</th>
+                <th>当選確率</th>
+              </tr>
+            </thead>
+            <tbody id="tierTableBody"></tbody>
+            <tfoot id="tierTableFoot"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="result-card">
+        <h3 class="card-title">配分ビジュアライズ</h3>
+        <div class="chart-container">
+          <div class="chart-box">
+            <h4>予算配分</h4>
+            <canvas id="budgetChart"></canvas>
+          </div>
+          <div class="chart-box">
+            <h4>当選本数</h4>
+            <canvas id="winnersChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Expected Results -->
+      <div class="result-card">
+        <h3 class="card-title">想定される結果</h3>
+        <div id="expectedResults"></div>
+      </div>
+
+      <!-- Summary -->
+      <div class="result-card summary-card">
+        <h3 class="card-title">まとめ・推奨事項</h3>
+        <div id="summaryText"></div>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-secondary" onclick="prevStep(4)">条件を変更する</button>
+        <button class="btn btn-primary" onclick="exportResult()">結果をコピー</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>LINE Campaign Incentive Simulator &copy; 2026</p>
+    <p class="disclaimer">本シミュレーション結果は参考値です。実際の運用にあたっては、法務担当者や専門家へご確認ください。</p>
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
